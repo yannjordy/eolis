@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EOLISCARD</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ================================================
+     PAGE LOGIN
+     ================================================ -->
+<div id="page-login" class="page active">
+  <div class="particles"></div>
+  <div class="login-box">
+    <div class="logo">
+      <div class="logo-icon-wrap">🪪</div>
+      <h1>EOLISCARD</h1>
+      <p>Système de gestion des cartes professionnelles</p>
+    </div>
+    <div class="form-group">
+      <label>Nom d'utilisateur</label>
+      <input type="text" id="username" placeholder="admin" autocomplete="username"/>
+    </div>
+    <div class="form-group">
+      <label>Mot de passe</label>
+      <input type="password" id="password" placeholder="••••••" autocomplete="current-password"/>
+    </div>
+    <div id="login-error" class="error-msg hidden">Identifiants incorrects. Réessayez.</div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.75rem" onclick="login()">
+      🔐 Se connecter
+    </button>
+    <p style="text-align:center;font-size:.75rem;color:rgba(255,255,255,.35);margin-top:.2rem">
+      admin / admin123 &nbsp;·&nbsp; user1 / user123
+    </p>
+  </div>
+</div>
+
+<!-- ================================================
+     APP PRINCIPALE
+     ================================================ -->
+<div id="page-app" class="page">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🪪</div>
+      <span class="sidebar-logo-text">EOLISCARD</span>
+    </div>
+
+    <nav>
+      <div class="nav-label">Principal</div>
+      <a class="nav-item active" onclick="showSection('employes')">
+        <span class="nav-icon">👥</span> Employés
+      </a>
+      <a class="nav-item" onclick="showSection('cartes')">
+        <span class="nav-icon">🪪</span> Cartes
+      </a>
+      <a class="nav-item" onclick="showSection('visiteurs')">
+        <span class="nav-icon">🚶</span> Visiteurs
+      </a>
+      <div class="nav-label admin-only" style="margin-top:.5rem">Administration</div>
+      <a class="nav-item admin-only" onclick="showSection('params')">
+        <span class="nav-icon">⚙️</span> Paramètres
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar" id="user-avatar-letter">A</div>
+        <div>
+          <div class="user-name" id="user-name-text">admin</div>
+          <div class="user-role" id="user-role-text">🛡️ Administrateur</div>
+        </div>
+      </div>
+      <button class="btn btn-outline" style="border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.7);width:100%;justify-content:center" onclick="logout()">
+        🚪 Déconnexion
+      </button>
+    </div>
+  </aside>
+
+  <!-- CONTENU -->
+  <main class="main-content">
+
+    <!-- ===== EMPLOYÉS ===== -->
+    <section id="section-employes" class="section active">
+      <div class="section-header">
+        <div>
+          <h2>Gestion des Employés</h2>
+          <p>EOLIS&amp;TMFD — Base de données du personnel</p>
+        </div>
+        <button class="btn btn-primary admin-only" onclick="showModal('modal-employe')">+ Ajouter un employé</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon blue">👥</div>
+          <div><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">Employés</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">⚽</div>
+          <div><div class="stat-val" id="stat-sport">0</div><div class="stat-lbl">Assoc. Sport.</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">🪪</div>
+          <div><div class="stat-val" id="stat-cartes">0</div><div class="stat-lbl">Cartes générées</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">🔐</div>
+          <div><div class="stat-val" id="stat-users">0</div><div class="stat-lbl">Utilisateurs</div></div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input type="text" id="search-employe" placeholder="Rechercher..." oninput="filterEmployes()"/>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Matricule</th>
+              <th>Nom & Prénom</th>
+              <th>Poste</th>
+              <th>Assoc. Sport.</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="employe-list"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== CARTES ===== -->
+    <section id="section-cartes" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Aperçu des Cartes</h2>
+          <p>Visualisez et imprimez les cartes professionnelles</p>
+        </div>
+      </div>
+      <div class="card-filter-bar">
+        <select id="filter-type" onchange="renderCards()">
+          <option value="EMPLOYE">🪪 Carte Employé</option>
+          <option value="SPORT">⚽ Carte Association Sportive</option>
+        </select>
+      </div>
+      <div id="cards-preview" class="cards-grid"></div>
+    </section>
+
+    <!-- ===== VISITEURS ===== -->
+    <section id="section-visiteurs" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Cartes Visiteurs</h2>
+          <p>Impression à la demande, en quantité</p>
+        </div>
+      </div>
+      <div class="visiteur-banner">
+        <div>
+          <h3>🚶 Carte Visiteur Standardisée</h3>
+          <p>Disponible à tout moment, imprimable en masse selon les besoins</p>
+        </div>
+        <div class="qty-wrap">
+          <label>Quantité</label>
+          <input type="number" id="visiteur-qty" value="1" min="1" max="100"/>
+          <button class="btn btn-primary" onclick="printVisiteurCard()">🖨️ Imprimer</button>
+        </div>
+      </div>
+      <div id="visiteur-card-preview"></div>
+    </section>
+
+    <!-- ===== PARAMÈTRES ===== -->
+    <section id="section-params" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Paramètres</h2>
+          <p>Configuration de l'application</p>
+        </div>
+      </div>
+      <div class="params-grid">
+
+        <div class="param-card">
+          <div class="param-card-header">
+            <span>👤</span>
+            <h3>Gestion des Utilisateurs</h3>
+          </div>
+          <div class="param-card-body">
+            <button class="btn btn-primary" onclick="showModal('modal-user')">+ Créer un utilisateur</button>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Utilisateur</th><th>Rôle</th><th>Action</th></tr></thead>
+                <tbody id="users-list"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="param-card">
+          <div class="param-card-header">
+            <span>🏢</span>
+            <h3>Informations Entreprise</h3>
+          </div>
+          <div class="param-card-body">
+            <div class="form-group">
+              <label>Nom de l'entreprise</label>
+              <input type="text" value="EOLIS&amp;TMFD"/>
+            </div>
+            <div class="form-group">
+              <label>Secteur</label>
+              <input type="text" value="Logistique & Transport Réfrigéré"/>
+            </div>
+            <div class="form-group">
+              <label>Logo (upload)</label>
+              <input type="file" accept="image/*"/>
+            </div>
+            <button class="btn btn-primary" onclick="showToast('Paramètres sauvegardés ✔️','success')">💾 Sauvegarder</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ================================================
+     MODAL AJOUT / ÉDITION EMPLOYÉ
+     ================================================ -->
+<div id="modal-employe" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modal-employe-title">Nouvel Employé</h3>
+      <button class="close-btn" onclick="closeModal('modal-employe')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Matricule *</label>
+          <input type="text" id="emp-matricule" placeholder="EMP-001"/>
+        </div>
+        <div class="form-group">
+          <label>Nom *</label>
+          <input type="text" id="emp-nom" placeholder="DUPONT"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Prénom *</label>
+          <input type="text" id="emp-prenom" placeholder="Jean"/>
+        </div>
+        <div class="form-group">
+          <label>Poste *</label>
+          <input type="text" id="emp-poste" placeholder="Logisticien"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Département</label>
+        <input type="text" id="emp-dept" placeholder="Logistique"/>
+      </div>
+      <div class="form-group">
+        <label>Photo de profil</label>
+        <input type="file" id="emp-photo" accept="image/*" onchange="previewPhoto(this)"/>
+        <img id="emp-photo-preview" src="" alt="" class="photo-preview hidden"/>
+      </div>
+      <div class="form-group checkbox-group">
+        <label>
+          <input type="checkbox" id="emp-sport"/>
+          ⚽ Membre de l'Association Sportive
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-employe')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveEmploye()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     MODAL CRÉATION UTILISATEUR
+     ================================================ -->
+<div id="modal-user" class="modal hidden">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-header">
+      <h3>Créer un Utilisateur</h3>
+      <button class="close-btn" onclick="closeModal('modal-user')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Nom d'utilisateur</label>
+        <input type="text" id="new-username" placeholder="utilisateur1"/>
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" id="new-password" placeholder="••••••"/>
+      </div>
+      <div class="form-group">
+        <label>Rôle</label>
+        <select id="new-role">
+          <option value="user">👤 Utilisateur</option>
+          <option value="admin">🛡️ Administrateur</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-user')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveUser()">✅ Créer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     MODAL APERÇU CARTE
+     ================================================ -->
+<div id="modal-card" class="modal hidden">
+  <div class="modal-box modal-card-box">
+    <div class="modal-header">
+      <h3>Aperçu de la Carte</h3>
+      <button class="close-btn" onclick="closeModal('modal-card')">✕</button>
+    </div>
+    <div class="modal-body" id="modal-card-content" style="align-items:center"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-card')">Fermer</button>
+      <button class="btn btn-primary" onclick="printCard()">🖨️ Imprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
